@@ -31,36 +31,54 @@ def load_image(path):
         raise ValueError(f"Cannot open image: {path}") from e
 
 
-def _drop_boxes_inside(boxes):
-    """Remove boxes that lie completely inside another box.
+def _merge_overlapping_boxes(boxes):
+    """Merge boxes on the same line that overlap or touch into one box.
 
-    A yellow hole inside a letter (for example inside "o") is cut off from
-    the highlight around it, so it is found as a separate small region.
-    Its box lies inside the box of the whole highlight, so it is removed.
-    Boxes that only overlap (for example two highlighted lines in a
-    slightly tilted photo) are kept apart.
+    A yellow hole inside a letter is cut off from the highlight around it,
+    so it is found as a separate small region. Boxes are merged only when
+    they overlap by at least half of the smaller box's height, so two
+    slightly tilted lines stay apart.
 
     Args:
         boxes (list[tuple[int, int, int, int]]): Boxes in
             (left, top, right, bottom) pixel coordinates.
 
     Returns:
-        kept (list[tuple[int, int, int, int]]): The boxes that are not
-            inside another box.
+        merged (list[tuple[int, int, int, int]]): Merged boxes.
     """
-    kept = []
-    for i, box in enumerate(boxes):
-        inside = any(
-            j != i
-            and other[0] <= box[0]
-            and other[1] <= box[1]
-            and box[2] <= other[2]
-            and box[3] <= other[3]
-            for j, other in enumerate(boxes)
-        )
-        if not inside:
-            kept.append(box)
-    return kept
+    merged = list(boxes)
+    changed = True
+
+    # Repeat until no more boxes can be merged.
+    while changed:
+        changed = False
+        result = []
+
+        for box in merged:
+            for i, other in enumerate(result):
+                # Same line only if they overlap by at least half the smaller height.
+                v_overlap = min(box[3], other[3]) - max(box[1], other[1])
+                small_h = min(box[3] - box[1], other[3] - other[1])
+                same_line = (
+                    box[0] <= other[2]
+                    and other[0] <= box[2]
+                    and v_overlap * 2 >= small_h
+                )
+                if same_line:
+                    result[i] = (
+                        min(box[0], other[0]),
+                        min(box[1], other[1]),
+                        max(box[2], other[2]),
+                        max(box[3], other[3]),
+                    )
+                    changed = True
+                    break
+            else:
+                result.append(box)
+
+        merged = result
+
+    return merged
 
 
 def find_highlights(image):
@@ -148,8 +166,8 @@ def find_highlights(image):
         if area >= min_area:
             boxes.append((min_x, min_y, max_x + 1, max_y + 1))
 
-    # Drop small pieces (such as holes inside letters) that lie inside another highlight.
-    boxes = _drop_boxes_inside(boxes)
+    # Merge small pieces (such as holes inside letters) into the highlight around them.
+    boxes = _merge_overlapping_boxes(boxes)
     
     # Group regions by vertical center, then sort each row left to right.
     rows = []
