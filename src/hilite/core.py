@@ -148,8 +148,8 @@ def find_highlights(image):
         if area >= min_area:
             boxes.append((min_x, min_y, max_x + 1, max_y + 1))
 
-    # Merge small pieces (such as holes inside letters) into the highlight around them.
-    boxes = _merge_overlapping_boxes(boxes)
+    # Drop small pieces (such as holes inside letters) that lie inside another highlight.
+    boxes = _drop_boxes_inside(boxes)
     
     # Group regions by vertical center, then sort each row left to right.
     rows = []
