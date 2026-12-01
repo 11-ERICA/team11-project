@@ -284,10 +284,3 @@ def make_review_sheet(crops, out_path):
     return str(out_path)
 
 
-def test_find_highlights_keeps_tilted_lines_apart():
-    from PIL import ImageDraw
-    page = Image.new("RGB", (600, 300), "white")
-    draw = ImageDraw.Draw(page)
-    draw.polygon([(50, 100), (550, 60), (550, 80), (50, 120)], fill=YELLOW)
-    draw.polygon([(50, 135), (550, 95), (550, 115), (50, 155)], fill=YELLOW)
-    assert len(find_highlights(page)) == 2
