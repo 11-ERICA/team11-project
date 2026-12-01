@@ -29,10 +29,7 @@ def load_image(path):
 
     except (OSError, ValueError) as e:
         raise ValueError(f"Cannot open image: {path}") from e
-    
-```python
-# Drop small pieces (such as holes inside letters) that lie inside another highlight.
-```
+
 
 def _drop_boxes_inside(boxes):
     """Remove boxes that lie completely inside another box.
