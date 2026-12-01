@@ -56,15 +56,13 @@ def _merge_overlapping_boxes(boxes):
 
         for box in merged:
             for i, other in enumerate(result):
-                # Same line only if they overlap by at least half the smaller height.
-                v_overlap = min(box[3], other[3]) - max(box[1], other[1])
-                small_h = min(box[3] - box[1], other[3] - other[1])
-                same_line = (
+                overlaps = (
                     box[0] <= other[2]
                     and other[0] <= box[2]
-                    and v_overlap * 2 >= small_h
+                    and box[1] <= other[3]
+                    and other[1] <= box[3]
                 )
-                if same_line:
+                if overlaps:
                     result[i] = (
                         min(box[0], other[0]),
                         min(box[1], other[1]),
