@@ -30,55 +30,40 @@ def load_image(path):
     except (OSError, ValueError) as e:
         raise ValueError(f"Cannot open image: {path}") from e
     
-# === src/hilite/core.py : find_highlights 바로 위에 새 함수 _merge_overlapping_boxes 추가 ===
+```python
+# Drop small pieces (such as holes inside letters) that lie inside another highlight.
+```
 
-def _merge_overlapping_boxes(boxes):
-    """Merge boxes that overlap or touch into one box.
+def _drop_boxes_inside(boxes):
+    """Remove boxes that lie completely inside another box.
 
     A yellow hole inside a letter (for example inside "o") is cut off from
     the highlight around it, so it is found as a separate small region.
-    Its box lies inside the box of the whole highlight, so merging
-    overlapping boxes removes these small pieces.
+    Its box lies inside the box of the whole highlight, so it is removed.
+    Boxes that only overlap (for example two highlighted lines in a
+    slightly tilted photo) are kept apart.
 
     Args:
         boxes (list[tuple[int, int, int, int]]): Boxes in
             (left, top, right, bottom) pixel coordinates.
 
     Returns:
-        merged (list[tuple[int, int, int, int]]): Boxes where no two boxes
-            overlap or touch.
+        kept (list[tuple[int, int, int, int]]): The boxes that are not
+            inside another box.
     """
-    merged = list(boxes)
-    changed = True
-
-    # Repeat until no more boxes can be merged.
-    while changed:
-        changed = False
-        result = []
-
-        for box in merged:
-            for i, other in enumerate(result):
-                overlaps = (
-                    box[0] <= other[2]
-                    and other[0] <= box[2]
-                    and box[1] <= other[3]
-                    and other[1] <= box[3]
-                )
-                if overlaps:
-                    result[i] = (
-                        min(box[0], other[0]),
-                        min(box[1], other[1]),
-                        max(box[2], other[2]),
-                        max(box[3], other[3]),
-                    )
-                    changed = True
-                    break
-            else:
-                result.append(box)
-
-        merged = result
-
-    return merged
+    kept = []
+    for i, box in enumerate(boxes):
+        inside = any(
+            j != i
+            and other[0] <= box[0]
+            and other[1] <= box[1]
+            and box[2] <= other[2]
+            and box[3] <= other[3]
+            for j, other in enumerate(boxes)
+        )
+        if not inside:
+            kept.append(box)
+    return kept
 
 
 def find_highlights(image):
@@ -300,3 +285,12 @@ def make_review_sheet(crops, out_path):
 
     sheet.save(out_path)
     return str(out_path)
+
+
+def test_find_highlights_keeps_tilted_lines_apart():
+    from PIL import ImageDraw
+    page = Image.new("RGB", (600, 300), "white")
+    draw = ImageDraw.Draw(page)
+    draw.polygon([(50, 100), (550, 60), (550, 80), (50, 120)], fill=YELLOW)
+    draw.polygon([(50, 135), (550, 95), (550, 115), (50, 155)], fill=YELLOW)
+    assert len(find_highlights(page)) == 2
