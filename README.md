@@ -24,7 +24,7 @@ Python 3.10 이상이 필요합니다.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ hilite==0.1.0
+pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ hilite==0.2.0
 ```
 
 `--extra-index-url`은 Pillow 같은 의존성을 진짜 PyPI에서 받아 오게 합니다.
@@ -82,7 +82,13 @@ https://11-erica.github.io/team11-project/
 
 ## 7. Release
 
-TODO (later in this course)
+최신 버전은 **0.2.0**입니다. 함수 5개를 모두 구현하고 테스트를 추가한 첫 동작 버전입니다.
+
+- [GitHub Release v0.2.0](https://github.com/11-ERICA/team11-project/releases/tag/v0.2.0)
+- 버전 번호는 `pyproject.toml`, Git 태그(`v0.2.0`), TestPyPI에서 모두 같습니다.
+- 0.1.0은 함수 구현 전에 배포 연습으로 올린 버전입니다.
+
+새 버전을 배포할 때는 버전 변경 PR을 머지하고, 해당 커밋에 `v<버전>` 태그를 붙여 push합니다. 이후 패키지를 빌드해 TestPyPI에 올리고 GitHub Release를 작성합니다.
 
 ## 8. Team
 
