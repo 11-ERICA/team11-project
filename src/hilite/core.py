@@ -32,13 +32,13 @@ def load_image(path):
 
 
 def _merge_overlapping_boxes(boxes):
-    """Merge boxes on the same line that overlap or touch into one box.
+     """Merge boxes that overlap or touch into one box.
 
     A yellow hole inside a letter is cut off from the highlight around it,
-    so it is found as a separate small region. Boxes are merged only when
-    they overlap by at least half of the smaller box's height, so two
-    slightly tilted lines stay apart.
-
+    so it is found as a separate small region; merging removes it.
+    Known limitation: two highlighted lines whose boxes overlap
+    (for example in a tilted photo) are merged into one box.
+    
     Args:
         boxes (list[tuple[int, int, int, int]]): Boxes in
             (left, top, right, bottom) pixel coordinates.
