@@ -247,3 +247,17 @@ def test_find_highlights_reads_one_line_left_to_right():
     page = page_with_highlights([(250, 100, 350, 120), (20, 103, 120, 123)])
     boxes = find_highlights(page)
     assert [box[0] < 200 for box in boxes] == [True, False]
+
+
+def test_find_highlights_merges_hole_inside_letter():
+    # a letter like "o" on a highlight: the yellow inside the black ring
+    # is cut off from the yellow around it, but it is still one highlight
+    page = page_with_highlights([(50, 100, 350, 140)])
+    page.paste((0, 0, 0), (100, 105, 130, 135))  # black ring (outside)
+    page.paste(YELLOW, (103, 108, 127, 132))  # yellow hole (inside)
+    boxes = find_highlights(page)
+    assert len(boxes) == 1
+
+
+
+

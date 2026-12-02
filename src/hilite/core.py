@@ -29,7 +29,55 @@ def load_image(path):
 
     except (OSError, ValueError) as e:
         raise ValueError(f"Cannot open image: {path}") from e
+
+
+def _merge_overlapping_boxes(boxes):
+    """Merge boxes that overlap or touch into one box.
+
+    A yellow hole inside a letter is cut off from the highlight around it,
+    so it is found as a separate small region; merging removes it.
+    Known limitation: two highlighted lines whose boxes overlap
+    (for example in a tilted photo) are merged into one box.
     
+    Args:
+        boxes (list[tuple[int, int, int, int]]): Boxes in
+            (left, top, right, bottom) pixel coordinates.
+
+    Returns:
+        merged (list[tuple[int, int, int, int]]): Merged boxes.
+    """
+    merged = list(boxes)
+    changed = True
+
+    # Repeat until no more boxes can be merged.
+    while changed:
+        changed = False
+        result = []
+
+        for box in merged:
+            for i, other in enumerate(result):
+                overlaps = (
+                    box[0] <= other[2]
+                    and other[0] <= box[2]
+                    and box[1] <= other[3]
+                    and other[1] <= box[3]
+                )
+                if overlaps:
+                    result[i] = (
+                        min(box[0], other[0]),
+                        min(box[1], other[1]),
+                        max(box[2], other[2]),
+                        max(box[3], other[3]),
+                    )
+                    changed = True
+                    break
+            else:
+                result.append(box)
+
+        merged = result
+
+    return merged
+
 
 def find_highlights(image):
     """Find yellow highlighted regions in the original photo.
@@ -116,6 +164,9 @@ def find_highlights(image):
         if area >= min_area:
             boxes.append((min_x, min_y, max_x + 1, max_y + 1))
 
+    # Merge small pieces (such as holes inside letters) into the highlight around them.
+    boxes = _merge_overlapping_boxes(boxes)
+    
     # Group regions by vertical center, then sort each row left to right.
     rows = []
 
@@ -133,6 +184,8 @@ def find_highlights(image):
         boxes.extend(sorted(row[2], key=lambda box: box[0]))
 
     return boxes
+
+
 
 
 
@@ -245,3 +298,5 @@ def make_review_sheet(crops, out_path):
 
     sheet.save(out_path)
     return str(out_path)
+
+
