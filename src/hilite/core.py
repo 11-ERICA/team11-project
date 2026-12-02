@@ -32,7 +32,7 @@ def load_image(path):
 
 
 def _merge_overlapping_boxes(boxes):
-     """Merge boxes that overlap or touch into one box.
+    """Merge boxes that overlap or touch into one box.
 
     A yellow hole inside a letter is cut off from the highlight around it,
     so it is found as a separate small region; merging removes it.
