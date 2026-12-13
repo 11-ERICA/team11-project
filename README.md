@@ -40,6 +40,7 @@ pip install -e .
 ## 3. Quick start
 
 아래 코드의 `"notes.jpg"`를 형광펜을 칠한 사진의 경로로 바꿔 실행하세요. 예시 사진이 필요하면 [notes_01.jpg](https://raw.githubusercontent.com/11-ERICA/11-applications/main/examples/demo_notes/notes_01.jpg)를 쓰면 형광펜 2개를 찾습니다.
+
 ```python
 from hilite import load_image, find_highlights, enhance_document, crop_regions, make_review_sheet
 
@@ -50,6 +51,7 @@ clean.save("enhanced.png")                 # 보정한 전체 문서 저장
 crops = crop_regions(clean, boxes, margin=10)
 make_review_sheet(crops, "review.png")     # 형광펜 부분을 모은 복습용 이미지 저장
 ```
+
 코드를 쓰지 않고 터미널에서 사진이나 폴더를 바로 처리하려면 [11-applications](https://github.com/11-ERICA/11-applications)를 사용하세요.
 
 ## 4. Dependencies
